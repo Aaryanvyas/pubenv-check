@@ -97,6 +97,15 @@ describe("runCheck", () => {
     assert.equal(report.errorCount, 0);
     assert.equal(report.warningCount, 0);
   });
+
+  it("throws a clear error on malformed .pubenvrc.json", () => {
+    const root = makeTempProject({
+      ".pubenvrc.json": "{ invalid json",
+      ".env.example": "PORT=3000\n",
+    });
+
+    assert.throws(() => runCheck({ rootDir: root }), /Invalid \.pubenvrc\.json/);
+  });
 });
 
 describe("types codegen and CLI", () => {

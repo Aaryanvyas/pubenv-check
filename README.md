@@ -57,6 +57,24 @@ npx pubenv-check types --out src/env.d.ts
 npx pubenv-check init --with-workflow
 ```
 
+### Example Output
+
+```text
+pubenv-check (2 env file(s), 4 source file(s))
+
+ERROR CLIENT_SECRET_LEAK .env:3
+      Public-prefixed variable 'NEXT_PUBLIC_STRIPE_SECRET_KEY' appears to hold a secret or private credential.
+      Hint: Remove the public prefix so bundlers do not inline this value into client-side JavaScript.
+ERROR CLIENT_FILE_PRIVATE_ENV src/app/ClientBanner.tsx:4
+      Client module reads non-public 'process.env.DATABASE_URL'.
+      Hint: Move this access to a Server Component, API route, or server utility, or use a public prefix if intentionally public.
+WARN  UNDOCUMENTED_IN_EXAMPLE .env:3
+      Key 'NEXT_PUBLIC_STRIPE_SECRET_KEY' in .env is not documented in .env.example.
+      Hint: Document 'NEXT_PUBLIC_STRIPE_SECRET_KEY=' (without secret values) in .env.example.
+
+Summary: 2 error(s), 1 warning(s)
+```
+
 ---
 
 ## CLI Options
