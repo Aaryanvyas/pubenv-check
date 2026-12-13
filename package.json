@@ -1,0 +1,48 @@
+{
+  "name": "pubenv-check",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI to catch client-exposed .env secrets, .env.example drift, undeclared env references, and generate env.d.ts types.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "pubenv-check": "./dist/cli.js",
+    "pubenv": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "dotenv",
+    "env",
+    "security",
+    "nextjs",
+    "vite",
+    "typescript",
+    "cli",
+    "linter",
+    "ci"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,14 @@
+name: Feature or Improvement
+description: Suggest a new check rule, framework preset, or CLI improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example `.env` or code snippet
