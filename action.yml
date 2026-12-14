@@ -1,0 +1,74 @@
+name: "pubenv-check"
+description: "Zero-dependency scanner for client-exposed .env secrets, .env.example drift, and use-client env leaks."
+author: "Aaryan Vyas"
+
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  dir:
+    description: "Target directory to scan (relative to workspace root)"
+    required: false
+    default: "."
+  format:
+    description: "Output format: github | pretty | json"
+    required: false
+    default: "github"
+  strict:
+    description: "Fail on warnings (drift / undeclared refs) as well as errors"
+    required: false
+    default: "true"
+  require-env:
+    description: "Fail if .env.example exists without a local .env or .env.local"
+    required: false
+    default: "false"
+  fail-on-error:
+    description: "Fail the workflow step when findings violate policy"
+    required: false
+    default: "true"
+  node-version:
+    description: "Node.js version used to execute pubenv-check"
+    required: false
+    default: "22"
+
+outputs:
+  errors:
+    description: "Number of errors detected"
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: "Number of warnings detected"
+    value: ${{ steps.run.outputs.warnings }}
+  passed:
+    description: "Whether pubenv-check passed (true/false)"
+    value: ${{ steps.run.outputs.passed }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install and build pubenv-check
+      shell: bash
+      run: |
+        npm ci --prefix "${{ github.action_path }}" --silent
+        npm run build --prefix "${{ github.action_path }}" --silent
+
+    - name: Run pubenv-check
+      id: run
+      shell: bash
+      run: |
+        ARGS=(check --dir "${{ inputs.dir }}" --format "${{ inputs.format }}")
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          ARGS+=(--strict)
+        fi
+        if [ "${{ inputs.require-env }}" = "true" ]; then
+          ARGS+=(--require-env)
+        fi
+        if [ "${{ inputs.fail-on-error }}" != "true" ]; then
+          ARGS+=(--no-fail)
+        fi
+        node "${{ github.action_path }}/dist/cli.js" "${ARGS[@]}"

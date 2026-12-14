@@ -19,6 +19,7 @@ Options:
   --format <fmt>          Output format: pretty | json | github (default: pretty)
   --strict                Treat warnings as errors (non-zero exit code on warnings too)
   --require-env           Fail if .env.example exists without a local .env or .env.local
+  --no-fail               Print findings and exit 0 (useful for informational CI annotations)
   --out <file>            Output path for generated .d.ts (default: src/env.d.ts)
   --vite                  Include ImportMetaEnv interface in generated types
   --with-workflow         Also create .github/workflows/pubenv-check.yml on init
@@ -64,10 +65,9 @@ function runInit(rootDir: string, withWorkflow: boolean): void {
           "    runs-on: ubuntu-latest",
           "    steps:",
           "      - uses: actions/checkout@v4",
-          "      - uses: actions/setup-node@v4",
+          "      - uses: Aaryanvyas/pubenv-check@v1",
           "        with:",
-          "          node-version: 22",
-          "      - run: npx --yes pubenv-check check --format github --strict",
+          "          strict: \"true\"",
           "",
         ].join("\n"),
         "utf8",
@@ -123,12 +123,45 @@ export function main(argv: string[] = process.argv.slice(2)): number {
 
   const strict = argv.includes("--strict");
   const requireEnv = argv.includes("--require-env");
+  const noFail = argv.includes("--no-fail");
 
   try {
     const report = runCheck({ rootDir, strict, requireEnv });
     const useColor = formatArg === "pretty" && Boolean(process.stdout.isTTY);
     console.log(formatReport(report, formatArg, useColor));
-    if (report.errorCount > 0 || (strict && report.warningCount > 0)) {
+    const failed = report.errorCount > 0 || (strict && report.warningCount > 0);
+
+    const ghOutput = process.env.GITHUB_OUTPUT;
+    if (ghOutput) {
+      fs.appendFileSync(
+        ghOutput,
+        `errors=${report.errorCount}\nwarnings=${report.warningCount}\npassed=${failed ? "false" : "true"}\n`,
+        "utf8",
+      );
+    }
+
+    const ghSummary = process.env.GITHUB_STEP_SUMMARY;
+    if (ghSummary) {
+      const statusBadge = failed ? "Failed" : "Passed";
+      const rows = report.findings
+        .slice(0, 20)
+        .map(
+          (f) =>
+            `| \`${f.severity.toUpperCase()}\` | \`${f.ruleId}\` | \`${f.file}:${f.line}\` | ${f.message.replace(/\|/g, "\\|")} |`,
+        )
+        .join("\n");
+      const table =
+        report.findings.length > 0
+          ? `\n| Severity | Rule | Location | Message |\n|---|---|---|---|\n${rows}\n`
+          : "\nNo issues detected.\n";
+      fs.appendFileSync(
+        ghSummary,
+        `### pubenv-check (${statusBadge})\n\nScanned **${report.envFilesScanned.length}** env file(s) and **${report.sourceFilesScanned}** source file(s): **${report.errorCount}** error(s), **${report.warningCount}** warning(s).\n${table}\n`,
+        "utf8",
+      );
+    }
+
+    if (failed && !noFail) {
       return 1;
     }
     return 0;

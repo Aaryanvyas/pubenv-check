@@ -134,4 +134,28 @@ describe("types codegen and CLI", () => {
     const written = writeEnvTypesFile({ rootDir: root, outPath: "src/env.d.ts" });
     assert.equal(written.keyCount, 2);
   });
+
+  it("writes GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, and honors --no-fail", () => {
+    const root = makeTempProject({
+      ".env": "NEXT_PUBLIC_JWT_SECRET=supersecret\n",
+    });
+    const ghOutput = path.join(root, "gh_output.txt");
+    const ghSummary = path.join(root, "gh_summary.md");
+    const prevOut = process.env.GITHUB_OUTPUT;
+    const prevSum = process.env.GITHUB_STEP_SUMMARY;
+    process.env.GITHUB_OUTPUT = ghOutput;
+    process.env.GITHUB_STEP_SUMMARY = ghSummary;
+
+    try {
+      const code = main(["check", "--dir", root, "--format", "github", "--no-fail"]);
+      assert.equal(code, 0);
+      assert.match(fs.readFileSync(ghOutput, "utf8"), /errors=1\nwarnings=0\npassed=false/);
+      assert.match(fs.readFileSync(ghSummary, "utf8"), /CLIENT_SECRET_LEAK/);
+    } finally {
+      if (prevOut === undefined) delete process.env.GITHUB_OUTPUT;
+      else process.env.GITHUB_OUTPUT = prevOut;
+      if (prevSum === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+      else process.env.GITHUB_STEP_SUMMARY = prevSum;
+    }
+  });
 });

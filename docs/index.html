@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pubenv-check — Zero-Dependency .env Secret Leak &amp; Drift Scanner</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b12;
+      --panel: #111624;
+      --panel-alt: #182034;
+      --border: #27324a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #34d399;
+      --accent-2: #38bdf8;
+      --err: #fb7185;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #121b2e 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 72px; }
+    nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn.primary { background: #059669; border-color: #10b981; color: #fff; }
+    .btn.primary:hover { background: #047857; }
+    .hero { margin-top: 40px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; margin: 14px 0 12px; letter-spacing: -0.03em; }
+    .sub { font-size: 1.05rem; color: var(--muted); max-width: 68ch; }
+    .snippets { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 28px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent-2); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #06080f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    .demo { margin-top: 28px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    textarea {
+      width: 100%;
+      min-height: 145px;
+      padding: 12px;
+      background: #06080f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+    .finding { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; font-size: 0.85rem; }
+    .finding.error { border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.08); }
+    .finding.warning { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.08); }
+    .finding.ok { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    footer { margin-top: 42px; color: var(--muted); font-size: 0.86rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    a { color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">pubenv-check</div>
+      <div class="nav-links">
+        <a class="btn" href="https://github.com/Aaryanvyas/pubenv-check">GitHub Repo</a>
+        <a class="btn primary" href="https://github.com/sponsors/Aaryanvyas">Sponsor / Support</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <span class="badge">Zero Runtime Dependencies • MIT Licensed</span>
+      <h1>Stop Leaking <code>.env</code> Secrets Into Client Bundles.</h1>
+      <p class="sub">
+        Catches exposed <code>NEXT_PUBLIC_*</code> / <code>VITE_*</code> secrets, <code>'use client'</code> private env reads,
+        <code>.env.example</code> drift, and generates <code>env.d.ts</code> types in milliseconds.
+      </p>
+    </section>
+
+    <section class="snippets">
+      <div class="card">
+        <h2>Run Locally in 1 Command</h2>
+        <pre>npx pubenv-check check --strict
+npx pubenv-check types --out src/env.d.ts</pre>
+      </div>
+      <div class="card">
+        <h2>Drop-In GitHub Action</h2>
+        <pre>- uses: actions/checkout@v4
+- uses: Aaryanvyas/pubenv-check@v1
+  with:
+    strict: "true"</pre>
+      </div>
+    </section>
+
+    <section class="card demo">
+      <h2>Live Browser Demo (100% Client-Side)</h2>
+      <div class="grid-2">
+        <div>
+          <label for="envInput">.env</label>
+          <textarea id="envInput">DATABASE_URL=postgres://user:pass@localhost:5432/app
+NEXT_PUBLIC_APP_URL=https://app.example.com
+NEXT_PUBLIC_STRIPE_SECRET_KEY=sk_live_demo_leak_123456</textarea>
+        </div>
+        <div>
+          <label for="exampleInput">.env.example</label>
+          <textarea id="exampleInput">DATABASE_URL=
+NEXT_PUBLIC_APP_URL=https://app.example.com
+SENTRY_AUTH_TOKEN=</textarea>
+        </div>
+      </div>
+      <div id="results" style="margin-top: 12px;"></div>
+    </section>
+
+    <footer>
+      <span>Built by <a href="https://github.com/Aaryanvyas">Aaryan Vyas</a></span>
+      <span><a href="https://github.com/Aaryanvyas/pubenv-check/blob/main/CONTRIBUTING.md">Contributing</a> • MIT License</span>
+    </footer>
+  </div>
+
+  <script>
+    const PUBLIC_PREFIXES = ["NEXT_PUBLIC_", "VITE_", "REACT_APP_", "EXPO_PUBLIC_", "NUXT_PUBLIC_", "PUBLIC_"];
+    const SECRET_NAME_RE = /(SECRET|PRIVATE|PASSWORD|PASSWD|API_KEY|AUTH_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|TOKEN|CREDENTIAL|SIGNING|WEBHOOK_SECRET|DATABASE_URL|MONGODB_URI|REDIS_URL)/i;
+    const SECRET_VALUE_RE = /(sk_live_|sk_test_|sk-proj-|ghp_[A-Za-z0-9]{12,}|AKIA[0-9A-Z]{16}|postgres(?:ql)?:\/\/[^:\s]+:[^@\s]+@|mongodb(?:\+srv)?:\/\/[^:\s]+:[^@\s]+@)/;
+
+    function parseEnv(raw) {
+      const map = new Map();
+      const lines = raw.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return;
+        const m = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(trimmed);
+        if (!m) return;
+        const val = m[2].replace(/\s+#.*$/, "").replace(/^["']|["']$/g, "");
+        map.set(m[1], { line: idx + 1, value: val });
+      });
+      return map;
+    }
+
+    function runDemo() {
+      const envMap = parseEnv(document.getElementById("envInput").value);
+      const exMap = parseEnv(document.getElementById("exampleInput").value);
+      const findings = [];
+
+      for (const [key, entry] of envMap.entries()) {
+        const isPublic = PUBLIC_PREFIXES.some((p) => key.startsWith(p));
+        if (isPublic && SECRET_NAME_RE.test(key)) {
+          findings.push({ severity: "error", rule: "CLIENT_SECRET_LEAK", msg: `Public-prefixed '${key}' (line ${entry.line}) matches a secret naming pattern.` });
+        }
+        if (isPublic && SECRET_VALUE_RE.test(entry.value)) {
+          findings.push({ severity: "error", rule: "CLIENT_SECRET_VALUE", msg: `Public-prefixed '${key}' contains a credential-shaped value.` });
+        }
+        if (!exMap.has(key)) {
+          findings.push({ severity: "warning", rule: "UNDOCUMENTED_IN_EXAMPLE", msg: `'${key}' in .env is missing from .env.example.` });
+        }
+      }
+      for (const key of exMap.keys()) {
+        if (!envMap.has(key)) {
+          findings.push({ severity: "warning", rule: "MISSING_IN_ENV", msg: `'${key}' in .env.example is missing from .env.` });
+        }
+      }
+
+      const container = document.getElementById("results");
+      container.replaceChildren();
+      if (findings.length === 0) {
+        const ok = document.createElement("div");
+        ok.className = "finding ok";
+        ok.textContent = "✓ No issues found across .env and .env.example.";
+        container.appendChild(ok);
+        return;
+      }
+      findings.forEach((f) => {
+        const div = document.createElement("div");
+        div.className = "finding " + f.severity;
+        const strong = document.createElement("strong");
+        strong.textContent = `[${f.severity.toUpperCase()}] ${f.rule}: `;
+        div.appendChild(strong);
+        div.appendChild(document.createTextNode(f.msg));
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById("envInput").addEventListener("input", runDemo);
+    document.getElementById("exampleInput").addEventListener("input", runDemo);
+    runDemo();
+  </script>
+</body>
+</html>

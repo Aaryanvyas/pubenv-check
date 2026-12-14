@@ -8,6 +8,28 @@
 
 Built for Next.js, Vite, React, Expo, Nuxt, and MERN/Node.js projects. Runs in milliseconds with **0 runtime npm dependencies**.
 
+**[Try the Live Browser Playground & Docs →](https://aaryanvyas.github.io/pubenv-check/)**
+
+---
+
+## GitHub Action (CI Drop-In)
+
+Add `pubenv-check` to `.github/workflows/env-check.yml` to block leaked secrets and `.env.example` drift directly on Pull Requests:
+
+```yaml
+name: Env Check
+on: [push, pull_request]
+
+jobs:
+  pubenv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Aaryanvyas/pubenv-check@v1
+        with:
+          strict: "true"
+```
+
 ---
 
 ## Why `pubenv-check`?
@@ -127,9 +149,11 @@ console.log(formatReport(report, "pretty"));
 
 ---
 
-## Contributing
+## Contributing & Support
 
 Contributions, bug reports, and feature ideas are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and open `good first issue` tickets to get started.
+
+If `pubenv-check` saved your team from shipping an accidental secret leak, consider starring the repository or supporting development via [GitHub Sponsors](https://github.com/sponsors/Aaryanvyas).
 
 ## License
 

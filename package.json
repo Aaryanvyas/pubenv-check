@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Zero-dependency CLI to catch client-exposed .env secrets, .env.example drift, undeclared env references, and generate env.d.ts types.",
   "license": "MIT",
+  "author": "Aaryan Vyas (https://github.com/Aaryanvyas)",
+  "homepage": "https://aaryanvyas.github.io/pubenv-check/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aaryanvyas/pubenv-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aaryanvyas/pubenv-check/issues"
+  },
   "type": "module",
   "bin": {
     "pubenv-check": "./dist/cli.js",
@@ -28,6 +37,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build",
     "prepublishOnly": "npm test"
   },
   "keywords": [
