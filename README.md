@@ -44,6 +44,7 @@ Modern bundlers inline any variable starting with `NEXT_PUBLIC_`, `VITE_`, `REAC
 | `CLIENT_SECRET_VALUE` | Error | Public-prefixed keys containing real secret formats (`sk_live_`, `sk-proj-`, `ghp_`, `AKIA`, DB URIs with credentials, PEM keys) |
 | `CLIENT_FILE_PRIVATE_ENV` | Error | `'use client'` components reading non-public `process.env.*` variables |
 | `MISSING_IN_ENV` | Warning (`--strict` error) | Keys in `.env.example` missing from `.env` / `.env.local` |
+| `EMPTY_REQUIRED_VALUE` | Warning (`--strict` error) | Non-optional keys left blank (`KEY=`) in `.env` / `.env.local` while `.env.example` has a non-empty placeholder |
 | `UNDOCUMENTED_IN_EXAMPLE` | Warning (`--strict` error) | Keys in `.env` missing from `.env.example` |
 | `DUPLICATE_KEY` | Warning (`--strict` error) | Duplicate key definitions in the same `.env*` file |
 | `UNDECLARED_ENV_REF` | Warning (`--strict` error) | Source code reading `process.env.*` or `import.meta.env.*` not documented in `.env.example` |

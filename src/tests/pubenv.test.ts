@@ -85,6 +85,37 @@ describe("runCheck", () => {
     assert.equal(report.errorCount, 4);
   });
 
+  it("warns on empty required values with a non-empty example placeholder", () => {
+    const root = makeTempProject({
+      ".env.example": [
+        "DATABASE_URL=postgres://localhost:5432/app",
+        "API_KEY=replace-me",
+        "EMPTY_PLACEHOLDER=",
+        "# OPTIONAL_TOKEN=replace-me",
+      ].join("\n"),
+      ".env": [
+        "DATABASE_URL=",
+        "API_KEY=real-value",
+        "EMPTY_PLACEHOLDER=",
+        "OPTIONAL_TOKEN=",
+      ].join("\n"),
+    });
+
+    const report = runCheck({ rootDir: root });
+    const emptyFindings = report.findings.filter((f) => f.ruleId === "EMPTY_REQUIRED_VALUE");
+    assert.equal(emptyFindings.length, 1);
+    assert.equal(emptyFindings[0].key, "DATABASE_URL");
+    assert.equal(emptyFindings[0].severity, "warning");
+    assert.equal(emptyFindings[0].file, ".env");
+    assert.equal(emptyFindings[0].line, 1);
+
+    const strictReport = runCheck({ rootDir: root, strict: true });
+    assert.equal(
+      strictReport.findings.find((f) => f.ruleId === "EMPTY_REQUIRED_VALUE")?.severity,
+      "error",
+    );
+  });
+
   it("supports .pubenvrc.json ignoreRules and inline pubenv-ignore without false positives", () => {
     const root = makeTempProject({
       ".pubenvrc.json": JSON.stringify({ ignoreKeys: ["NEXT_PUBLIC_DEMO_TOKEN"] }),
