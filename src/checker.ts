@@ -224,7 +224,32 @@ export function runCheck(options: CheckOptions): CheckReport {
         }
       }
 
+      const exampleEntries = new Map(parsedExample.entries.map((e) => [e.key, e]));
       for (const parsed of primaryEnvCandidates) {
+        const lastEntries = new Map<string, (typeof parsed.entries)[number]>();
+        for (const entry of parsed.entries) lastEntries.set(entry.key, entry);
+        for (const entry of lastEntries.values()) {
+          if (entry.ignored) continue;
+          const exampleEntry = exampleEntries.get(entry.key);
+          if (
+            exampleEntry &&
+            !exampleEntry.ignored &&
+            !optionalKeys.has(entry.key) &&
+            entry.value.trim() === "" &&
+            exampleEntry.value.trim() !== ""
+          ) {
+            pushFinding({
+              ruleId: "EMPTY_REQUIRED_VALUE",
+              severity: options.strict ? "error" : "warning",
+              file: entry.file,
+              line: entry.line,
+              key: entry.key,
+              message: `Required key '${entry.key}' is empty in ${entry.file} but has a non-empty placeholder in ${parsedExample.file}.`,
+              hint: `Set a value for '${entry.key}' in ${entry.file} or mark it optional by commenting it out in ${parsedExample.file}.`,
+            });
+          }
+        }
+
         for (const entry of parsed.entries) {
           if (entry.ignored) continue;
           if (!exampleKeys.has(entry.key) && !optionalKeys.has(entry.key)) {
